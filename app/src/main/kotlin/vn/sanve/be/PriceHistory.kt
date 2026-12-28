@@ -6,7 +6,9 @@ import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.time.Instant
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.UUID
 import vn.sanve.be.core.Flight
+import vn.sanve.be.core.Trip
 
 /**
  * The cheapest [flight] of a date from [checkedAt] on, or null when there were no flights.
@@ -148,6 +150,27 @@ class PriceHistory(dir: File) {
     companion object {
         const val CHANGES_FILE = "price-history.txt"
         const val READS_FILE = "price-last-read.txt"
+        /** The history of one trip, in a folder of its own whose name is safe for any route. */
+        fun of(filesDir: File, trip: Trip): PriceHistory = synchronized(LOCK) {
+            moveOldFiles(filesDir)
+            PriceHistory(folder(filesDir, trip))
+        }
+
+        /** The first version kept a single history. Each move is atomic, so an interrupted one resumes next time. */
+        private fun moveOldFiles(filesDir: File) {
+            val target = folder(filesDir, Trip.DEFAULT)
+            listOf(CHANGES_FILE, READS_FILE).forEach { name ->
+                val old = File(filesDir, name)
+                val new = File(target, name)
+                if (old.exists() && !new.exists()) Files.move(old.toPath(), new.toPath())
+            }
+        }
+
+        private fun folder(filesDir: File, trip: Trip): File {
+            val name = UUID.nameUUIDFromBytes("${trip.route}|${trip.passengers}".toByteArray()).toString()
+            return File(filesDir, "history/$name").also { Files.createDirectories(it.toPath()) }
+        }
+
         private const val KEPT_DAYS = 30L
         private const val NONE = "-"
         private const val END = "."

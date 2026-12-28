@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Săn vé Be</string>
-    <string name="route">Hồ Chí Minh → Vinh, 2 hành khách</string>
     <string name="service_description">Mở app Be theo chu kỳ, đọc giá vé máy bay và nhắn Telegram khi có vé rẻ. Dịch vụ chỉ bấm nút tìm vé và chọn ngày, không đặt vé.</string>
     <string name="overlay_description">Màn hình chờ của Săn vé Be. Chạm để mở app.</string>
 
@@ -9,6 +8,7 @@
     <string name="status_waiting">Đang canh vé</string>
     <string name="next_check">Lượt tiếp theo: %1$s (còn %%s)</string>
     <string name="status_checking">Đang kiểm tra…</string>
+    <string name="status_reading_trip">Đang lấy chặng từ Be…</string>
     <string name="status_service_off">Tạm ngưng: dịch vụ Trợ năng đang tắt</string>
     <string name="start">Bắt đầu</string>
     <string name="stop">Dừng</string>
@@ -20,6 +20,11 @@
     <string name="service_off">Đang tắt. Hãy bật Săn vé Be trong cài đặt Trợ năng.</string>
     <string name="open_accessibility">Mở cài đặt Trợ năng</string>
     <string name="restricted_hint">Nếu Android báo \"Cài đặt bị hạn chế\": vào Cài đặt → Ứng dụng → Săn vé Be, bấm ⋮ ở góc trên, chọn \"Cho phép cài đặt bị hạn chế\" rồi bật lại.</string>
+
+    <string name="section_trip">Chặng bay</string>
+    <string name="read_trip">Lấy chặng từ Be</string>
+    <string name="read_trip_hint">Tìm chặng trong Be trước, xem lại ngưỡng giá và ngày bay bên dưới, rồi bấm nút này.</string>
+    <string name="trip_error">Không lấy được chặng: %1$s</string>
 
     <string name="section_watch">Điều kiện canh</string>
     <string name="threshold">Báo khi giá mỗi vé dưới (đồng)</string>

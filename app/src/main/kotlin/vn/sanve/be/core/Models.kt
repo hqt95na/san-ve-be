@@ -23,4 +23,13 @@ data class DateTab(val day: Int, val month: Int, val status: String)
 
 data class ResultsHeader(val route: String, val date: LocalDate, val passengers: Int)
 
+/** [route] is written as in the header of Be's results. */
+data class Trip(val route: String, val passengers: Int) {
+    fun describe(): String = "${route.replace(" - ", " → ")}, $passengers hành khách"
+
+    companion object {
+        val DEFAULT = Trip("Hồ Chí Minh - Vinh", 2)
+    }
+}
+
 enum class ScreenKind { HOME, FORM, RESULTS, OTHER }

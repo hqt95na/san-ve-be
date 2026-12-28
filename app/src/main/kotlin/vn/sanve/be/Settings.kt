@@ -5,6 +5,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import vn.sanve.be.core.Trip
 
 val VIETNAM: ZoneId = ZoneId.of("Asia/Ho_Chi_Minh")
 
@@ -33,6 +34,19 @@ class Settings(context: Context) : WatchState {
                 .putString("firstDate", value.firstDate.toString())
                 .putString("lastDate", value.lastDate.toString())
                 .apply()
+        }
+
+    var trip: Trip
+        get() = Trip(
+            prefs.getString("route", Trip.DEFAULT.route)!!,
+            prefs.getInt("passengers", Trip.DEFAULT.passengers),
+        )
+        set(value) {
+            if (value != trip) {
+                notifiedPrefs.edit().clear().apply()
+                errorLevel = ErrorLevel.NONE
+            }
+            prefs.edit().putString("route", value.route).putInt("passengers", value.passengers).apply()
         }
 
     var watching: Boolean

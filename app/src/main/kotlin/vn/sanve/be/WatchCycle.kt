@@ -5,6 +5,7 @@ import java.time.format.DateTimeFormatter
 import vn.sanve.be.core.AlertPolicy
 import vn.sanve.be.core.Flight
 import vn.sanve.be.core.ScanException
+import vn.sanve.be.core.Trip
 
 /** Ordered by severity: PARTIAL when some dates could not be read, FULL when the scan, every date or a fare message failed. */
 enum class ErrorLevel { NONE, PARTIAL, FULL }
@@ -23,6 +24,7 @@ data class CycleResult(val log: String, val finished: Boolean = false)
 class WatchCycle(
     private val scan: (List<LocalDate>, onDate: (LocalDate, Flight?) -> Unit) -> List<String>,
     private val send: (String) -> Unit,
+    private val trip: Trip,
     private val state: WatchState,
     private val record: (LocalDate, Flight?) -> Unit,
 ) {
@@ -95,7 +97,7 @@ class WatchCycle(
         false
     }
 
-    private fun alertMessage(flight: Flight) = "Có vé rẻ Hồ Chí Minh → Vinh:\n" +
+    private fun alertMessage(flight: Flight) = "Có vé rẻ ${trip.describe()}:\n" +
         "${flight.date.format(DATE)}, ${flight.departure} → ${flight.arrival}, ${flight.airline}: " +
         "${formatPrice(flight.price)}/vé"
 

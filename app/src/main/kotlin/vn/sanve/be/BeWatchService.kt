@@ -15,8 +15,10 @@ import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
 import vn.sanve.be.core.FareScanner
+import vn.sanve.be.core.ScanException
+import vn.sanve.be.core.Trip
 
-/** Everything except [runCycle] and [check] runs on the main thread. */
+/** Everything except [runCycle], [check] and [runReadTrip] runs on the main thread. */
 class BeWatchService : AccessibilityService() {
 
     private class Session(val repeating: Boolean) {
@@ -26,13 +28,20 @@ class BeWatchService : AccessibilityService() {
 
     private val worker = Executors.newSingleThreadScheduledExecutor()
     private val settings by lazy { Settings(this) }
-    private val history by lazy { PriceHistory(filesDir) }
     private val wakeLocks by lazy { createWakeLocks() }
     private var session: Session? = null
     private var overlay: View? = null
     private var lastCheckAt = 0L
 
+    /** Be is being driven, for a check or to read the trip. */
     var checking = false
+        private set
+
+    var readingTrip = false
+        private set
+
+    /** Why the trip could not be read the last time, or null. */
+    var tripError: String? = null
         private set
 
     /** In elapsedRealtime, or null when no check is waiting. */
@@ -85,13 +94,19 @@ class BeWatchService : AccessibilityService() {
         begin(repeating = settings.watching)
     }
 
+    fun readTrip() {
+        if (checking) return
+        tripError = null
+        begin(repeating = settings.watching, readTrip = true)
+    }
+
     @SuppressLint("WakelockTimeout") // Held for as long as the owner keeps watching; end() releases it.
-    private fun begin(repeating: Boolean) {
+    private fun begin(repeating: Boolean, readTrip: Boolean = false) {
         end()
         val session = Session(repeating)
         this.session = session
         wakeLocks.forEach { it.acquire() }
-        startCycle(session)
+        startCycle(session, readTrip)
     }
 
     /** Applies a new interval to the check that is already waiting. */
@@ -101,8 +116,10 @@ class BeWatchService : AccessibilityService() {
         onChange?.invoke()
     }
 
-    private fun scheduleNext(session: Session) =
-        schedule(session, settings.conditions.delayMs(SystemClock.elapsedRealtime() - lastCheckAt))
+    private fun scheduleNext(session: Session, atLeastMs: Long = 0) {
+        val delayMs = settings.conditions.delayMs(SystemClock.elapsedRealtime() - lastCheckAt)
+        schedule(session, maxOf(delayMs, atLeastMs))
+    }
 
     private fun schedule(session: Session, delayMs: Long) {
         session.task?.cancel(false)
@@ -118,12 +135,13 @@ class BeWatchService : AccessibilityService() {
         onChange?.invoke()
     }
 
-    private fun startCycle(session: Session) {
+    private fun startCycle(session: Session, readTrip: Boolean = false) {
         checking = true
+        readingTrip = readTrip
         nextCheckAt = null
         hideOverlay()
         session.task?.cancel(false)
-        session.task = worker.submit { runCycle(session) }
+        session.task = worker.submit { if (readTrip) runReadTrip(session) else runCycle(session) }
         onChange?.invoke()
     }
 
@@ -133,6 +151,7 @@ class BeWatchService : AccessibilityService() {
         session.task?.cancel(true)
         this.session = null
         checking = false
+        readingTrip = false
         nextCheckAt = null
         hideOverlay()
         wakeLocks.forEach { it.release() }
@@ -156,15 +175,18 @@ class BeWatchService : AccessibilityService() {
             Thread.sleep(ms)
         }
         val conditions = settings.conditions
+        val trip = settings.trip
         val cycle = WatchCycle(
-            scan = FareScanner(AccessibilityBeDevice(this) { session.active })::scan,
+            scan = scanner(session)::scan,
             send = { text ->
                 if (!session.active) throw InterruptedException()
                 telegram.sendMessage(BuildConfig.TELEGRAM_CHAT_ID, text)
             },
+            trip = trip,
             state = settings,
             record = { date, cheapest ->
-                history.record(date, cheapest, System.currentTimeMillis(), conditions.longestGapMs)
+                PriceHistory.of(filesDir, trip)
+                    .record(date, cheapest, System.currentTimeMillis(), conditions.longestGapMs)
             },
         )
         return cycle.run(conditions.dates, conditions.threshold, LocalDate.now(VIETNAM))
@@ -187,6 +209,44 @@ class BeWatchService : AccessibilityService() {
         onChange?.invoke()
     }
 
+    private fun runReadTrip(session: Session) {
+        var error: String? = null
+        val trip = try {
+            scanner(session).readTrip()
+        } catch (_: InterruptedException) {
+            return
+        } catch (e: ScanException) {
+            error = e.message
+            null
+        } catch (e: Throwable) {
+            error = unexpectedError(e)
+            null
+        }
+        onMain(session) { finishReadTrip(session, trip, error) }
+    }
+
+    private fun finishReadTrip(session: Session, trip: Trip?, error: String?) {
+        checking = false
+        readingTrip = false
+        tripError = error
+        if (trip != null) settings.trip = trip
+        settings.addLog(if (trip != null) "Đã lấy chặng từ Be: ${trip.describe()}" else "Không lấy được chặng từ Be: $error")
+        openMainActivity()
+        when {
+            !session.repeating -> end()
+            trip != null -> startCycle(session)
+            // A check that is already due would hide the error at once.
+            else -> scheduleNext(session, atLeastMs = POSTPONE_MS)
+        }
+        onChange?.invoke()
+    }
+
+    private fun scanner(session: Session) =
+        FareScanner(AccessibilityBeDevice(this) { session.active }, settings.trip)
+
+    private fun openMainActivity() =
+        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+
     private fun onMain(session: Session, action: () -> Unit) = mainExecutor.execute {
         if (session.active) action()
     }
@@ -198,9 +258,7 @@ class BeWatchService : AccessibilityService() {
             contentDescription = getString(R.string.overlay_description)
             setOnClickListener {
                 hideOverlay()
-                startActivity(
-                    Intent(this@BeWatchService, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
+                openMainActivity()
             }
         }
         val params = WindowManager.LayoutParams(

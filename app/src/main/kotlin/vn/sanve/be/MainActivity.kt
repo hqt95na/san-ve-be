@@ -34,6 +34,7 @@ class MainActivity : ServiceScreen() {
 
         onClick(R.id.toggle) { if (settings.watching) stop() else start() }
         onClick(R.id.check_now) { if (saveForChecking()) BeWatchService.instance?.checkNow() }
+        onClick(R.id.read_trip) { if (saveForChecking()) BeWatchService.instance?.readTrip() }
         onClick(R.id.open_history) { startActivity(Intent(this, HistoryActivity::class.java)) }
         onClick(R.id.open_accessibility) { startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
         onClick(R.id.first_date) { pickDate(firstDate) { firstDate = it } }
@@ -58,6 +59,7 @@ class MainActivity : ServiceScreen() {
         val checking = service?.checking == true
         findViewById<TextView>(R.id.status).setText(
             when {
+                service?.readingTrip == true -> R.string.status_reading_trip
                 checking -> R.string.status_checking
                 !settings.watching -> R.string.status_stopped
                 service == null -> R.string.status_service_off
@@ -67,6 +69,12 @@ class MainActivity : ServiceScreen() {
         showNextCheck(service?.nextCheckAt)
         findViewById<Button>(R.id.toggle).setText(if (settings.watching) R.string.stop else R.string.start)
         findViewById<Button>(R.id.check_now).isEnabled = !checking
+        findViewById<Button>(R.id.read_trip).isEnabled = !checking
+        findViewById<TextView>(R.id.trip).text = settings.trip.describe()
+        with(findViewById<TextView>(R.id.trip_error)) {
+            visibility = if (service?.tripError != null) View.VISIBLE else View.GONE
+            text = getString(R.string.trip_error, service?.tripError)
+        }
         findViewById<TextView>(R.id.service_status)
             .setText(if (service != null) R.string.service_on else R.string.service_off)
         findViewById<View>(R.id.restricted_hint).visibility = if (service != null) View.GONE else View.VISIBLE

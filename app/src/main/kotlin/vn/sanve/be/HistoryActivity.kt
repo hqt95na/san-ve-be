@@ -24,7 +24,9 @@ class HistoryActivity : ServiceScreen() {
     }
 
     override fun render() {
-        val dates = PriceHistory(filesDir).dates()
+        val trip = Settings(this).trip
+        setText(R.id.trip, trip.describe())
+        val dates = PriceHistory.of(filesDir, trip).dates()
         val shown = dates.find { it.date == selected } ?: dates.opening(LocalDate.now(VIETNAM))
         show(R.id.empty, shown == null)
         show(R.id.history, shown != null)

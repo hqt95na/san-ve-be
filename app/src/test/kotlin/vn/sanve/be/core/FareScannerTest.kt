@@ -28,7 +28,7 @@ class FareScannerTest {
 
     private fun FakeBe.scanResult(vararg dates: LocalDate): Outcome {
         val read = linkedMapOf<LocalDate, Flight?>()
-        val errors = FareScanner(this).scan(dates.toList()) { date, cheapest -> read[date] = cheapest }
+        val errors = FareScanner(this, Trip.DEFAULT).scan(dates.toList()) { date, cheapest -> read[date] = cheapest }
         return Outcome(read, errors)
     }
 
@@ -88,7 +88,7 @@ class FareScannerTest {
         val be = fakeBe(flight(jan29, "05:35", 4_000_000), flight(jan30, "09:00", 5_000_000))
         val clicksWhenRead = mutableListOf<Clickable>()
 
-        FareScanner(be).scan(listOf(jan29, jan30)) { _, _ -> clicksWhenRead += be.clicks.last() }
+        FareScanner(be, Trip.DEFAULT).scan(listOf(jan29, jan30)) { _, _ -> clicksWhenRead += be.clicks.last() }
 
         assertEquals(listOf(Clickable.SearchButton, Clickable.Date(30, 1)), clicksWhenRead)
     }
@@ -98,7 +98,7 @@ class FareScannerTest {
         val failure = IllegalStateException("callback")
 
         val thrown = assertThrows(IllegalStateException::class.java) {
-            FareScanner(fakeBe()).scan(listOf(jan29)) { _, _ -> throw failure }
+            FareScanner(fakeBe(), Trip.DEFAULT).scan(listOf(jan29)) { _, _ -> throw failure }
         }
 
         assertSame(failure, thrown)
@@ -284,7 +284,7 @@ class FareScannerTest {
         val read = mutableListOf<Flight?>()
 
         val failure = assertThrows(ScanException::class.java) {
-            FareScanner(be).scan(listOf(jan29, jan30)) { _, cheapest ->
+            FareScanner(be, Trip.DEFAULT).scan(listOf(jan29, jan30)) { _, cheapest ->
                 read += cheapest
                 be.foregroundFrom = Long.MAX_VALUE
             }
@@ -373,10 +373,9 @@ class FareScannerTest {
 
     @Test
     fun `rejects a wrong route`() {
-        val wrongRoute = "Hồ Chí Minh - Hà Nội"
-        val be = fakeBe().apply { route = wrongRoute }
+        val wrongTrip = Trip.DEFAULT.copy(route = "Hồ Chí Minh - Hà Nội")
 
-        assertTrue(wrongRoute in be.scanFails(jan29))
+        assertTrue(wrongTrip.describe() in fakeBe().showing(wrongTrip).scanFails(jan29))
     }
 
     @Test
@@ -431,8 +430,54 @@ class FareScannerTest {
         }
         var read: Flight? = null
 
-        FareScanner(be).scan(listOf(jan28)) { _, cheapest -> read = cheapest }
+        FareScanner(be, Trip.DEFAULT).scan(listOf(jan28)) { _, cheapest -> read = cheapest }
 
         assertEquals(BeScreen(results).flights(jan28).first(), read)
+    }
+
+    private val otherTrip = Trip("Đà Nẵng - Buôn Ma Thuột", 3)
+
+    private fun FakeBe.showing(trip: Trip) = apply {
+        route = trip.route
+        passengers = trip.passengers
+    }
+
+    @Test
+    fun `reads the trip from home, form and results without touching a date`() {
+        listOf(FakeBe.Page.HOME, FakeBe.Page.FORM, FakeBe.Page.RESULTS).forEach { start ->
+            val be = fakeBe().showing(otherTrip).apply { page = start }
+
+            assertEquals(otherTrip, FareScanner(be, Trip.DEFAULT).readTrip())
+            assertEquals(Clickable.SearchButton, be.clicks.last())
+            assertTrue(be.clicks.none { it is Clickable.Date })
+        }
+    }
+
+    @Test
+    fun `reading the trip fails when the header has no route`() {
+        listOf("", "btn_close_screen").forEach { label ->
+            val be = fakeBe().apply { route = label }
+
+            assertThrows(ScanException::class.java) { FareScanner(be, Trip.DEFAULT).readTrip() }
+        }
+    }
+
+    @Test
+    fun `scans another trip`() {
+        val fare = flight(jan29, "05:35", 1_200_000)
+        val read = mutableListOf<Flight?>()
+
+        FareScanner(fakeBe(fare).showing(otherTrip), otherTrip).scan(listOf(jan29)) { _, cheapest -> read += cheapest }
+
+        assertEquals(listOf<Flight?>(fare), read)
+    }
+
+    @Test
+    fun `mismatch names both trips and the way out`() {
+        val message = fakeBe().showing(otherTrip).scanFails(jan29)
+
+        assertTrue(otherTrip.describe() in message)
+        assertTrue(Trip.DEFAULT.describe() in message)
+        assertTrue("Lấy chặng từ Be" in message)
     }
 }

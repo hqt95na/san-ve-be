@@ -14,6 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import vn.sanve.be.core.Flight
+import vn.sanve.be.core.Trip
 
 class PriceHistoryTest {
     @get:Rule
@@ -261,5 +262,58 @@ class PriceHistoryTest {
             "29/12 00:04  Giảm giá  3.627.181đ  06:15 VietJet Air  (lần kiểm tra trước: 28/12 15:04)",
             PriceChange(ChangeKind.CHEAPER, record).describe(),
         )
+    }
+
+    private val otherTrip = Trip("Đà Nẵng - Buôn Ma Thuột / Đắk Lắk", 3)
+
+    private fun historyOf(trip: Trip) = PriceHistory.of(folder.root, trip)
+
+    @Test
+    fun `history is kept apart by route and by passengers`() {
+        val trips = listOf(Trip.DEFAULT, Trip.DEFAULT.copy(passengers = 1), otherTrip, otherTrip.copy(route = "Đa Nang - Vinh"))
+        trips.forEachIndexed { index, trip ->
+            historyOf(trip).record(date, flight.copy(price = flight.price + index), start, longestGap)
+        }
+
+        trips.forEachIndexed { index, trip ->
+            assertEquals(flight.price + index, historyOf(trip).dates().single().current!!.price)
+        }
+    }
+
+    @Test
+    fun `history from before trips moves to the default trip once`() {
+        record(date, flight, start)
+        record(date, flight, start + hour)
+        val before = saved()
+
+        repeat(2) {
+            assertEquals(emptyList<DateHistory>(), historyOf(otherTrip).dates())
+            assertEquals(before, historyOf(Trip.DEFAULT).dates())
+        }
+        assertFalse(file.exists())
+    }
+
+    @Test
+    fun `an interrupted move is completed the next time`() {
+        record(date, flight, start)
+        record(date, flight, start + hour)
+        val before = saved()
+        val reads = File(folder.root, PriceHistory.READS_FILE)
+        val savedReads = reads.readText()
+        reads.delete()
+        historyOf(Trip.DEFAULT)
+        reads.writeText(savedReads)
+
+        assertEquals(before, historyOf(Trip.DEFAULT).dates())
+    }
+
+    @Test
+    fun `new history is never overwritten by an old file`() {
+        historyOf(Trip.DEFAULT).record(date, flight, start, longestGap)
+        val recorded = historyOf(Trip.DEFAULT).dates()
+        record(nextDate, null, start)
+
+        assertEquals(recorded, historyOf(Trip.DEFAULT).dates())
+        assertTrue(file.exists())
     }
 }

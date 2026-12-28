@@ -18,8 +18,8 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/trip"
             style="@style/Text"
-            android:text="@string/route"
             android:textColor="@color/text_secondary" />
 
         <TextView

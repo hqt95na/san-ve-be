@@ -29,16 +29,14 @@ class ScanException(message: String) : Exception(message)
 /** Fails one date only; the scan goes on with the others. */
 private class DateException(message: String) : Exception(message)
 
-class FareScanner(private val device: BeDevice) {
+class FareScanner(private val device: BeDevice, private val trip: Trip) {
 
     /**
      * Calls [onDate] as soon as a date is read, with null when it has no flights.
      * Returns one message for each date that could not be read.
      */
     fun scan(dates: List<LocalDate>, onDate: (date: LocalDate, cheapest: Flight?) -> Unit): List<String> {
-        device.openBe()
-        goToForm()
-        search()
+        openResults()
         val errors = mutableListOf<String>()
         dates.forEach { date ->
             try {
@@ -49,6 +47,19 @@ class FareScanner(private val device: BeDevice) {
             }
         }
         return errors
+    }
+
+    /** The trip of the last search in Be, whatever the scanner's own trip is. */
+    fun readTrip(): Trip {
+        openResults()
+        val screen = await("Không đọc được chặng trên trang kết quả của Be") { it.header?.route.orEmpty().contains(" - ") }
+        return screen.header!!.let { Trip(it.route, it.passengers) }
+    }
+
+    private fun openResults() {
+        device.openBe()
+        goToForm()
+        search()
     }
 
     private fun goToForm() {
@@ -143,8 +154,12 @@ class FareScanner(private val device: BeDevice) {
     }
 
     private fun BeScreen.checkedHeader(): ResultsHeader? = header?.also {
-        if (it.route != ROUTE || it.passengers != PASSENGERS) {
-            throw ScanException("Be đang tìm sai: ${it.route}, ${it.passengers} hành khách")
+        val shown = Trip(it.route, it.passengers)
+        if (shown != trip) {
+            throw ScanException(
+                "Be đang tìm ${shown.describe()}, nhưng app đang canh ${trip.describe()}. " +
+                    "Hãy tìm lại trong Be, hoặc bấm Lấy chặng từ Be trong app",
+            )
         }
     }
 
@@ -193,8 +208,6 @@ class FareScanner(private val device: BeDevice) {
     private fun LocalDate.display() = format(DISPLAY_DATE)
 
     private companion object {
-        const val ROUTE = "Hồ Chí Minh - Vinh"
-        const val PASSENGERS = 2
         const val NO_FLIGHTS = "--"
         const val BE_NOT_OPEN = "Không mở được Be, hoặc Be đang bị hộp thoại khác che"
         const val FORM_NOT_REACHED = "Không về được trang tìm vé của Be (có thể đã bị đăng xuất)"

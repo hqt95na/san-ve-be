@@ -10,6 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import vn.sanve.be.core.Flight
 import vn.sanve.be.core.ScanException
+import vn.sanve.be.core.Trip
 
 class WatchCycleTest {
     private val today = LocalDate.of(2027, 1, 30)
@@ -31,6 +32,7 @@ class WatchCycleTest {
     }
 
     private val state = FakeState()
+    private var trip = Trip.DEFAULT
     private val sent = mutableListOf<String>()
     private var telegramError: Exception? = null
     private var telegramErrorFor: String? = null
@@ -55,6 +57,7 @@ class WatchCycleTest {
                 if (telegramErrorFor?.let { it in text } == true) throw offline
                 sent += text
             },
+            trip = trip,
             state = state,
             record = { date, cheapest -> storageError?.let { throw it }; recorded += date to cheapest },
         )
@@ -69,6 +72,15 @@ class WatchCycleTest {
         assertTrue(cheap.departure in message && cheap.arrival in message && cheap.airline in message)
         assertTrue("30/01/2027" in message && "4.499.999đ" in message)
         assertEquals(mapOf(today to cheap.price), state.prices)
+    }
+
+    @Test
+    fun `alert names the trip`() {
+        trip = Trip("Đà Nẵng - Hà Nội", 3)
+
+        run()
+
+        assertTrue("Đà Nẵng → Hà Nội, 3 hành khách" in sent.single())
     }
 
     @Test

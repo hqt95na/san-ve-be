@@ -19,11 +19,6 @@
             android:textSize="28sp"
             android:textStyle="bold" />
 
-        <TextView
-            style="@style/Text"
-            android:text="@string/route"
-            android:textColor="@color/text_secondary" />
-
         <LinearLayout style="@style/Card">
 
             <TextView
@@ -76,6 +71,33 @@
                 android:id="@+id/restricted_hint"
                 style="@style/Text.Note"
                 android:text="@string/restricted_hint" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/Text.Section"
+                android:text="@string/section_trip" />
+
+            <TextView
+                android:id="@+id/trip"
+                style="@style/Text"
+                android:layout_marginTop="4dp"
+                android:accessibilityLiveRegion="polite" />
+
+            <TextView
+                android:id="@+id/trip_error"
+                style="@style/Text.Note"
+                android:textColor="@color/text" />
+
+            <Button
+                android:id="@+id/read_trip"
+                style="@style/ActionButton"
+                android:text="@string/read_trip" />
+
+            <TextView
+                style="@style/Text.Note"
+                android:text="@string/read_trip_hint" />
         </LinearLayout>
 
         <LinearLayout style="@style/Card">

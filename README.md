@@ -14,6 +14,7 @@ App dùng Dịch vụ Trợ năng (Accessibility Service) để mở Be, tìm v�
 
 - Kiểm tra vé theo chu kỳ (15–1440 phút, mặc định 30), hiển thị giờ và thời gian còn lại đến lượt tiếp theo.
 - Đổi được ngưỡng giá và khoảng ngày bay (tối đa 14 ngày) ngay cả khi đang canh.
+- Đổi được chặng bay và số hành khách bằng cách lấy từ lượt tìm gần nhất trong Be.
 - Với mỗi ngày bay, nhắn ngay khi vé rẻ nhất thấp hơn ngưỡng. Chỉ báo lại khi giá giảm thêm, hoặc khi vé dưới ngưỡng biến mất rồi có lại.
 - Lịch sử giá theo từng ngày bay: biểu đồ và danh sách vé mới, giảm giá, tăng giá, đổi chuyến, hết vé.
 - Nhắn Telegram khi việc kiểm tra gặp lỗi và khi hoạt động lại.
@@ -57,9 +58,10 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ### 4. Chuẩn bị trên điện thoại
 
-1. Mở **Be**, vào **Vé đi lại → Máy bay**, tìm một lần chặng **Hồ Chí Minh → Vinh** cho **2 hành khách**, với ngày bay gần khoảng ngày muốn canh. Be sẽ nhớ lượt tìm này.
+1. Mở **Be**, vào **Vé đi lại → Máy bay**, tìm một lần chặng một chiều muốn canh, với đúng số hành khách và ngày bay gần khoảng ngày muốn canh. Be sẽ nhớ lượt tìm này.
 2. Trả lời các hộp thoại xin quyền của Be. Với quyền vị trí, nên chọn "Trong khi dùng ứng dụng" để hộp thoại không hiện lại và che màn hình.
 3. Mở **Săn vé Be → Mở cài đặt Trợ năng** và bật dịch vụ **Săn vé Be**. Nếu Android chặn vì "cài đặt bị hạn chế", làm theo hướng dẫn hiện trong app.
+4. Chặng mặc định là **Hồ Chí Minh → Vinh, 2 hành khách**. Nếu bạn canh chặng khác, bấm **Lấy chặng từ Be**.
 
 ## Sử dụng
 
@@ -76,13 +78,21 @@ Khi đang canh, sửa điều kiện rồi bấm **Lưu thay đổi**; app áp d
 |---|---|
 | Không mở được Be, hoặc Be đang bị hộp thoại khác che | Mở Be, đóng hộp thoại hoặc quảng cáo đang hiện. Cũng có thể do app khác được mở giữa lúc quét. |
 | Không về được trang tìm vé của Be | Kiểm tra Be có bị đăng xuất không. |
-| Be đang tìm sai | Tìm lại đúng chặng và số hành khách trong Be. |
+| Be đang tìm …, nhưng app đang canh … | Tìm lại đúng chặng và số hành khách trong Be, hoặc bấm **Lấy chặng từ Be** để canh theo Be. |
 | Điện thoại đang khóa | Mở khóa máy và để máy không khóa khi đang canh. |
 | Giá tải quá lâu hoặc không khớp giá trên tab | Thường do mạng chậm; app tự thử lại ở lượt sau. |
 
 ## Đổi chặng bay hoặc số hành khách
 
-Hai giá trị này đang cố định trong code. Để đổi, sửa `ROUTE` và `PASSENGERS` trong `core/FareScanner.kt` cho khớp với tiêu đề trang kết quả của Be, sửa nội dung tin nhắn trong `WatchCycle.kt` và dòng mô tả chặng trong `strings.xml`, cập nhật test rồi build lại.
+1. Trong **Be**, tìm vé máy bay một chiều với chặng và số hành khách mới.
+2. Mở **Săn vé Be**, chỉnh ngưỡng giá và khoảng ngày cho hợp với chặng mới.
+3. Bấm **Lấy chặng từ Be**. App lưu các điều kiện đang nhập, mở Be, đọc chặng và số hành khách trên trang kết quả, lưu lại rồi quay về app.
+
+Nếu đang canh, app kiểm tra ngay theo chặng mới. Nếu không đọc được, app hiện lý do và giữ chặng cũ. Khi chặng hoặc số hành khách thay đổi, danh sách vé đã báo được xóa. Lịch sử giá được lưu riêng cho từng chặng và số hành khách; chọn lại chặng cũ thì xem lại được lịch sử cũ.
+
+App chỉ canh một chặng tại một thời điểm.
+
+Phần đọc giá mới được thử với chuyến **bay thẳng** Hồ Chí Minh → Vinh. Chặng có chuyến nối hoặc chuyến quốc tế có thể hiển thị khác; khi không đọc được, app báo lỗi cho ngày đó.
 
 ## Cấu trúc code
 
