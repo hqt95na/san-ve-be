@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/hero"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@color/hero"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="8dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <ImageButton
+                android:id="@+id/back"
+                style="@style/BackButton"
+                android:contentDescription="@string/back" />
+
+            <TextView
+                style="@style/Text.Hero.Title"
+                android:text="@string/conditions_title" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/background">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:defaultFocusHighlightEnabled="false"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:focusableInTouchMode="true"
+            android:padding="20dp">
+
+            <TextView
+                style="@style/Text.Section"
+                android:labelFor="@id/threshold"
+                android:text="@string/threshold" />
+
+            <EditText
+                android:id="@+id/threshold"
+                style="@style/Field"
+                android:layout_marginTop="8dp"
+                android:digits="0123456789., "
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="12"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <TextView
+                style="@style/Text.Note"
+                android:layout_marginTop="8dp"
+                android:text="@string/threshold_note" />
+
+            <TextView
+                style="@style/Text.Section"
+                android:layout_marginTop="28dp"
+                android:text="@string/dates" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="8dp">
+
+                <TextView
+                    style="@style/Text.Note"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:labelFor="@id/first_date"
+                    android:text="@string/first_date" />
+
+                <Space
+                    android:layout_width="12dp"
+                    android:layout_height="0dp" />
+
+                <TextView
+                    style="@style/Text.Note"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:labelFor="@id/last_date"
+                    android:text="@string/last_date" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="4dp">
+
+                <Button
+                    android:id="@+id/first_date"
+                    style="@style/DateField" />
+
+                <Space
+                    android:layout_width="12dp"
+                    android:layout_height="0dp" />
+
+                <Button
+                    android:id="@+id/last_date"
+                    style="@style/DateField" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Text.Note"
+                android:layout_marginTop="8dp"
+                android:text="@string/dates_note" />
+
+            <TextView
+                style="@style/Text.Section"
+                android:layout_marginTop="28dp"
+                android:labelFor="@id/interval"
+                android:text="@string/interval" />
+
+            <EditText
+                android:id="@+id/interval"
+                style="@style/Field"
+                android:layout_marginTop="8dp"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="4" />
+
+            <TextView
+                style="@style/Text.Note"
+                android:layout_marginTop="8dp"
+                android:text="@string/interval_note" />
+
+            <TextView
+                style="@style/Text.Section"
+                android:layout_marginTop="28dp"
+                android:text="@string/section_trip" />
+
+            <TextView
+                android:id="@+id/trip"
+                style="@style/Text"
+                android:layout_marginTop="4dp" />
+
+            <TextView
+                style="@style/Text.Note"
+                android:layout_marginTop="4dp"
+                android:text="@string/read_trip_hint" />
+
+            <Button
+                android:id="@+id/read_trip"
+                style="@style/ActionButton"
+                android:layout_marginTop="12dp"
+                android:text="@string/read_trip" />
+
+            <Button
+                android:id="@+id/open_accessibility"
+                style="@style/ActionButton.Plain"
+                android:layout_marginTop="20dp"
+                android:text="@string/open_accessibility" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/background"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="12dp">
+
+        <Button
+            android:id="@+id/save"
+            style="@style/ActionButton.Primary"
+            android:text="@string/save" />
+    </LinearLayout>
+</LinearLayout>

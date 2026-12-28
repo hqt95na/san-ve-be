@@ -96,13 +96,13 @@ class BeWatchService : AccessibilityService() {
 
     fun readTrip() {
         if (checking) return
-        tripError = null
         begin(repeating = settings.watching, readTrip = true)
     }
 
     @SuppressLint("WakelockTimeout") // Held for as long as the owner keeps watching; end() releases it.
     private fun begin(repeating: Boolean, readTrip: Boolean = false) {
         end()
+        tripError = null
         val session = Session(repeating)
         this.session = session
         wakeLocks.forEach { it.acquire() }
@@ -244,8 +244,11 @@ class BeWatchService : AccessibilityService() {
     private fun scanner(session: Session) =
         FareScanner(AccessibilityBeDevice(this) { session.active }, settings.trip)
 
-    private fun openMainActivity() =
-        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    /** Closes the conditions, which are saved by now. */
+    private fun openMainActivity() = startActivity(
+        Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+    )
 
     private fun onMain(session: Session, action: () -> Unit) = mainExecutor.execute {
         if (session.active) action()
@@ -258,7 +261,8 @@ class BeWatchService : AccessibilityService() {
             contentDescription = getString(R.string.overlay_description)
             setOnClickListener {
                 hideOverlay()
-                openMainActivity()
+                // Returns to the screen that was left, which may hold unsaved conditions.
+                startActivity(packageManager.getLaunchIntentForPackage(packageName))
             }
         }
         val params = WindowManager.LayoutParams(

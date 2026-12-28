@@ -1,103 +1,125 @@
 package vn.sanve.be
 
-import android.app.DatePickerDialog
 import android.content.Intent
+import android.graphics.Typeface
 import android.os.Bundle
 import android.os.SystemClock
-import android.view.View
 import android.widget.Button
 import android.widget.Chronometer
-import android.widget.EditText
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 class MainActivity : ServiceScreen() {
     private val settings by lazy { Settings(this) }
-    private lateinit var firstDate: LocalDate
-    private lateinit var lastDate: LocalDate
     private var showAllLog = false
-
-    private val threshold get() = findViewById<EditText>(R.id.threshold)
-    private val interval get() = findViewById<EditText>(R.id.interval)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val conditions = settings.conditions
-        threshold.setText(formatNumber(conditions.threshold))
-        interval.setText(conditions.intervalMinutes.toString())
-        firstDate = savedInstanceState?.getString(FIRST_DATE)?.let(LocalDate::parse) ?: conditions.firstDate
-        lastDate = savedInstanceState?.getString(LAST_DATE)?.let(LocalDate::parse) ?: conditions.lastDate
-        showDates()
-
-        onClick(R.id.toggle) { if (settings.watching) stop() else start() }
-        onClick(R.id.check_now) { if (saveForChecking()) BeWatchService.instance?.checkNow() }
-        onClick(R.id.read_trip) { if (saveForChecking()) BeWatchService.instance?.readTrip() }
+        onClick(R.id.toggle) { if (settings.watching) stop() else if (canCheck()) BeWatchService.instance?.startWatching() }
+        onClick(R.id.check_now) { if (canCheck()) BeWatchService.instance?.checkNow() }
+        onClick(R.id.edit_conditions) { startActivity(Intent(this, ConditionsActivity::class.java)) }
         onClick(R.id.open_history) { startActivity(Intent(this, HistoryActivity::class.java)) }
-        onClick(R.id.open_accessibility) { startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-        onClick(R.id.first_date) { pickDate(firstDate) { firstDate = it } }
-        onClick(R.id.last_date) { pickDate(lastDate) { lastDate = it } }
-        onClick(R.id.save, ::save)
+        onClick(R.id.open_accessibility, ::openAccessibilitySettings)
         onClick(R.id.toggle_log) {
             showAllLog = !showAllLog
             showLog()
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        // A focused text field would bring the keyboard back over the buttons.
-        findViewById<View>(R.id.content).requestFocus()
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putString(FIRST_DATE, firstDate.toString())
-        outState.putString(LAST_DATE, lastDate.toString())
+        findViewById<Chronometer>(R.id.next_check).setOnChronometerTickListener { showProgress() }
     }
 
     override fun render() {
         val service = BeWatchService.instance
         val checking = service?.checking == true
+        val watching = settings.watching
+        val trip = settings.trip
+        setText(R.id.origin, trip.origin)
+        setText(R.id.destination, trip.destination)
+        findViewById<LinearLayout>(R.id.trip).contentDescription = trip.describe()
         findViewById<TextView>(R.id.status).setText(
             when {
                 service?.readingTrip == true -> R.string.status_reading_trip
                 checking -> R.string.status_checking
-                !settings.watching -> R.string.status_stopped
+                !watching -> R.string.status_stopped
                 service == null -> R.string.status_service_off
                 else -> R.string.status_waiting
             },
         )
         showNextCheck(service?.nextCheckAt)
-        findViewById<Button>(R.id.toggle).setText(if (settings.watching) R.string.stop else R.string.start)
-        findViewById<Button>(R.id.check_now).isEnabled = !checking
-        findViewById<Button>(R.id.read_trip).isEnabled = !checking
-        findViewById<TextView>(R.id.trip).text = settings.trip.describe()
-        with(findViewById<TextView>(R.id.trip_error)) {
-            visibility = if (service?.tripError != null) View.VISIBLE else View.GONE
-            text = getString(R.string.trip_error, service?.tripError)
+        showProgress()
+        with(findViewById<Button>(R.id.toggle)) {
+            setText(if (watching) R.string.stop else R.string.start)
+            setBackgroundResource(if (watching) R.drawable.button_hero else R.drawable.button_hero_solid)
+            setTextColor(getColorStateList(if (watching) R.color.button_hero_text else R.color.button_hero_solid_text))
         }
-        findViewById<TextView>(R.id.service_status)
-            .setText(if (service != null) R.string.service_on else R.string.service_off)
-        findViewById<View>(R.id.restricted_hint).visibility = if (service != null) View.GONE else View.VISIBLE
+        findViewById<Button>(R.id.check_now).isEnabled = !checking
+        show(R.id.keep_unlocked, watching)
+        show(R.id.service_off, service == null)
+        show(R.id.trip_error, service?.tripError != null)
+        setText(R.id.trip_error, getString(R.string.trip_error, service?.tripError))
+        showFares()
         showLog()
+    }
+
+    private fun showFares() {
+        val conditions = settings.conditions
+        val trip = settings.trip
+        setText(R.id.summary, getString(R.string.summary, trip.passengers, formatPrice(conditions.threshold)))
+        val histories = PriceHistory.of(filesDir, trip).dates().associateBy { it.date }
+        val list = findViewById<LinearLayout>(R.id.fares)
+        list.removeAllViews()
+        val upcoming = conditions.dates.filter { it >= LocalDate.now(VIETNAM) }
+        upcoming.forEach { addFare(list, it, histories[it], conditions) }
+        val lastRead = upcoming.mapNotNull { histories[it]?.lastReadAt }.maxOrNull()
+        show(R.id.last_read, lastRead != null)
+        if (lastRead != null) setText(R.id.last_read, getString(R.string.last_read, formatTime(lastRead)))
+    }
+
+    private fun addFare(list: LinearLayout, date: LocalDate, history: DateHistory?, conditions: WatchConditions) {
+        val content = fareRow(history, conditions, System.currentTimeMillis())
+        val row = layoutInflater.inflate(R.layout.fare_row, list, false)
+        val fare = row.findViewById<TextView>(R.id.fare)
+        val detail = row.findViewById<TextView>(R.id.detail)
+        val day = row.findViewById<TextView>(R.id.day)
+        val weekday = row.findViewById<TextView>(R.id.weekday)
+        day.text = date.format(DAY)
+        weekday.text = weekday(date)
+        fare.text = content.fare
+        fare.setTypeface(fare.typeface, if (content.hasFare) Typeface.BOLD else Typeface.NORMAL)
+        if (!content.hasFare) fare.setTextColor(getColor(R.color.text_secondary))
+        detail.text = content.detail
+        detail.visibleIf(content.detail != null)
+        val chevron = row.findViewById<ImageView>(R.id.chevron)
+        chevron.visibleIf(history != null)
+        if (content.isBargain) {
+            row.setBackgroundResource(R.drawable.row_bargain)
+            listOf(day, weekday, fare, detail).forEach { it.setTextColor(getColor(R.color.on_bargain)) }
+            chevron.setColorFilter(getColor(R.color.on_bargain))
+        }
+        if (history != null) {
+            row.setOnClickListener {
+                startActivity(Intent(this, HistoryActivity::class.java).putExtra(HistoryActivity.DATE, date.toString()))
+            }
+        }
+        list.addView(row)
     }
 
     private fun showLog() {
         val log = settings.log
-        findViewById<TextView>(R.id.log).text = (if (showAllLog) log else log.take(SHORT_LOG_LINES))
-            .joinToString("\n").ifEmpty { getString(R.string.log_empty) }
-        with(findViewById<Button>(R.id.toggle_log)) {
-            visibility = if (log.size > SHORT_LOG_LINES) View.VISIBLE else View.GONE
-            setText(if (showAllLog) R.string.log_less else R.string.log_all)
-        }
+        setText(
+            R.id.log,
+            (if (showAllLog) log else log.take(SHORT_LOG_LINES)).joinToString("\n").ifEmpty { getString(R.string.log_empty) },
+        )
+        show(R.id.toggle_log, log.size > SHORT_LOG_LINES)
+        findViewById<Button>(R.id.toggle_log).setText(if (showAllLog) R.string.log_less else R.string.log_all)
     }
 
     private fun showNextCheck(nextCheckAt: Long?) = with(findViewById<Chronometer>(R.id.next_check)) {
-        visibility = if (nextCheckAt != null) View.VISIBLE else View.GONE
+        visibleIf(nextCheckAt != null)
         if (nextCheckAt == null) {
             stop()
         } else {
@@ -108,8 +130,14 @@ class MainActivity : ServiceScreen() {
         }
     }
 
-    private fun start() {
-        if (saveForChecking()) BeWatchService.instance?.startWatching()
+    private fun showProgress() {
+        val service = BeWatchService.instance
+        val nextCheckAt = service?.nextCheckAt
+        findViewById<FlightPathView>(R.id.path).progress = when {
+            service?.checking == true -> 1f
+            nextCheckAt == null -> 0f
+            else -> 1 - (nextCheckAt - SystemClock.elapsedRealtime()) / (settings.conditions.intervalMinutes * 60_000f)
+        }
     }
 
     private fun stop() {
@@ -119,58 +147,14 @@ class MainActivity : ServiceScreen() {
         }
     }
 
-    private fun save() {
-        if (!saveConditions()) return
-        BeWatchService.instance?.conditionsChanged()
-        toast(getString(R.string.saved))
-    }
-
-    private fun saveForChecking(): Boolean {
-        val error = when {
-            BuildConfig.TELEGRAM_TOKEN.isEmpty() || BuildConfig.TELEGRAM_CHAT_ID.isEmpty() -> R.string.error_telegram_missing
-            BeWatchService.instance == null -> R.string.error_service_off
-            else -> return saveConditions()
-        }
-        toast(getString(error))
+    private fun canCheck(): Boolean {
+        val error = checkingProblem() ?: settings.conditions.error(LocalDate.now(VIETNAM)) ?: return true
+        toast(error)
         return false
     }
 
-    private fun saveConditions(): Boolean {
-        val conditions = WatchConditions(
-            threshold = parseNumber(threshold.text.toString()),
-            intervalMinutes = parseNumber(interval.text.toString()),
-            firstDate = firstDate,
-            lastDate = lastDate,
-        )
-        conditions.error(LocalDate.now(VIETNAM))?.let {
-            toast(it)
-            return false
-        }
-        settings.conditions = conditions
-        threshold.setText(formatNumber(conditions.threshold))
-        return true
-    }
-
-    private fun pickDate(current: LocalDate, onPicked: (LocalDate) -> Unit) {
-        DatePickerDialog(this, { _, year, month, day ->
-            onPicked(LocalDate.of(year, month + 1, day))
-            showDates()
-        }, current.year, current.monthValue - 1, current.dayOfMonth).show()
-    }
-
-    private fun showDates() {
-        findViewById<Button>(R.id.first_date).text = firstDate.format(DATE)
-        findViewById<Button>(R.id.last_date).text = lastDate.format(DATE)
-    }
-
-    private fun onClick(id: Int, action: () -> Unit) = findViewById<View>(id).setOnClickListener { action() }
-
-    private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
-
     private companion object {
-        const val FIRST_DATE = "firstDate"
-        const val LAST_DATE = "lastDate"
         const val SHORT_LOG_LINES = 5
-        val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+        val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM")
     }
 }

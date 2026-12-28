@@ -1,108 +1,135 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/hero"
+    android:fillViewport="true"
     android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
-
-        <TextView
-            style="@style/Text"
-            android:accessibilityHeading="true"
-            android:text="@string/history_title"
-            android:textSize="28sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/trip"
-            style="@style/Text"
-            android:textColor="@color/text_secondary" />
-
-        <TextView
-            android:id="@+id/empty"
-            style="@style/Text"
-            android:layout_marginTop="24dp"
-            android:text="@string/history_empty" />
+        android:orientation="vertical">
 
         <LinearLayout
-            android:id="@+id/history"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
+            style="@style/Hero"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:paddingTop="8dp">
 
-            <HorizontalScrollView
-                android:id="@+id/dates_scroll"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:scrollbars="none">
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
-                <LinearLayout
-                    android:id="@+id/dates"
-                    android:layout_width="wrap_content"
+                <ImageButton
+                    android:id="@+id/back"
+                    style="@style/BackButton"
+                    android:contentDescription="@string/back" />
+
+                <TextView
+                    style="@style/Text.Hero.Title"
+                    android:text="@string/history_title" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/trip"
+                style="@style/Text.Hero.Note" />
+
+            <LinearLayout
+                android:id="@+id/summary"
+                android:clipChildren="false"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <HorizontalScrollView
+                    android:id="@+id/dates_scroll"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
+                    android:layout_marginStart="-20dp"
+                    android:layout_marginEnd="-20dp"
+                    android:layout_marginTop="16dp"
+                    android:clipToPadding="false"
+                    android:paddingHorizontal="20dp"
+                    android:scrollbars="none">
 
-            <LinearLayout style="@style/Card">
+                    <LinearLayout
+                        android:id="@+id/dates"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
 
                 <TextView
                     android:id="@+id/date"
-                    style="@style/Text"
-                    android:textColor="@color/text_secondary" />
+                    style="@style/Text.Hero.Note"
+                    android:layout_marginTop="20dp" />
 
                 <TextView
                     android:id="@+id/price"
-                    style="@style/Text"
-                    android:textSize="32sp"
+                    style="@style/Text.Hero"
+                    android:textSize="36sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/flight"
-                    style="@style/Text" />
-
-                <TextView
-                    android:id="@+id/lowest"
-                    style="@style/Text.Note" />
-
-                <TextView
-                    android:id="@+id/last_check"
-                    style="@style/Text.Note" />
+                    style="@style/Text.Hero" />
             </LinearLayout>
+        </LinearLayout>
 
-            <LinearLayout style="@style/Card">
+        <LinearLayout
+            style="@style/Sheet">
+
+            <TextView
+                android:id="@+id/empty"
+                style="@style/Text"
+                android:text="@string/history_empty" />
+
+            <LinearLayout
+                android:id="@+id/history"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/Text.Section"
                     android:text="@string/section_chart" />
 
-                <vn.sanve.be.PriceChartView
-                    android:id="@+id/chart"
-                    android:layout_width="match_parent"
-                    android:layout_height="300dp"
-                    android:layout_marginTop="8dp" />
+                <LinearLayout
+                    style="@style/Block">
+
+                    <vn.sanve.be.PriceChartView
+                        android:id="@+id/chart"
+                        android:layout_width="match_parent"
+                        android:layout_height="280dp" />
+
+                    <TextView
+                        android:id="@+id/chart_empty"
+                        style="@style/Text.Note"
+                        android:text="@string/chart_empty" />
+                </LinearLayout>
 
                 <TextView
-                    android:id="@+id/chart_empty"
+                    android:id="@+id/lowest"
                     style="@style/Text.Note"
-                    android:text="@string/chart_empty" />
-            </LinearLayout>
+                    android:layout_marginTop="12dp" />
 
-            <LinearLayout style="@style/Card">
+                <TextView
+                    android:id="@+id/last_check"
+                    style="@style/Text.Note"
+                    android:layout_marginTop="4dp" />
 
                 <TextView
                     style="@style/Text.Section"
+                    android:layout_marginTop="32dp"
                     android:text="@string/section_changes" />
 
                 <LinearLayout
                     android:id="@+id/changes"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
+                    style="@style/List" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

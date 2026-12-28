@@ -4,71 +4,172 @@
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@color/background</item>
-        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:statusBarColor">@color/hero</item>
         <item name="android:navigationBarColor">@color/background</item>
-        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
-        <item name="android:windowLightNavigationBar">@bool/light_system_bars</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">@bool/light_navigation_bar</item>
         <item name="android:colorAccent">@color/accent</item>
         <item name="android:textColorPrimary">@color/text</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:alertDialogTheme">@style/Dialog</item>
     </style>
 
-    <style name="Card">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">12dp</item>
-        <item name="android:background">@drawable/card</item>
-        <item name="android:orientation">vertical</item>
-        <item name="android:padding">16dp</item>
+    <style name="Dialog" parent="@style/DialogBase">
+        <item name="android:colorAccent">@color/accent</item>
     </style>
+
+    <style name="DialogBase" parent="@android:style/Theme.DeviceDefault.Light.Dialog.Alert" />
 
     <style name="Text">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/be_vietnam</item>
+        <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:textColor">@color/text</item>
         <item name="android:textSize">16sp</item>
     </style>
 
     <style name="Text.Section">
         <item name="android:textSize">18sp</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:textFontWeight">600</item>
         <item name="android:accessibilityHeading">true</item>
     </style>
 
     <style name="Text.Note">
-        <item name="android:layout_marginTop">8dp</item>
         <item name="android:textColor">@color/text_secondary</item>
         <item name="android:textSize">14sp</item>
     </style>
 
-    <style name="Text.Label">
-        <item name="android:layout_marginTop">16dp</item>
-        <item name="android:textColor">@color/text_secondary</item>
+    <style name="Text.Hero">
+        <item name="android:textColor">@color/on_hero</item>
+    </style>
+
+    <style name="Text.Hero.Title">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+
+    <style name="Text.Hero.Place">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Text.Hero.Note">
+        <item name="android:textColor">@color/on_hero_secondary</item>
         <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Hero">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingHorizontal">20dp</item>
+        <item name="android:paddingTop">16dp</item>
+        <item name="android:paddingBottom">24dp</item>
+    </style>
+
+    <style name="Sheet">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/sheet</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingHorizontal">20dp</item>
+        <item name="android:paddingTop">24dp</item>
+        <item name="android:paddingBottom">32dp</item>
+    </style>
+
+    <style name="List">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:background">@drawable/list</item>
+        <item name="android:clipToOutline">true</item>
+        <item name="android:divider">@drawable/divider</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:showDividers">middle</item>
+    </style>
+
+    <style name="Block">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:background">@drawable/list</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">16dp</item>
+    </style>
+
+    <style name="ActionButton" parent="@android:style/Widget.DeviceDefault.Button.Borderless">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/button_outline</item>
+        <item name="android:fontFamily">@font/be_vietnam</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/button_outline_text</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="ActionButton.Primary">
+        <item name="android:background">@drawable/button_primary</item>
+        <item name="android:textColor">@color/button_primary_text</item>
+    </style>
+
+    <style name="ActionButton.Hero">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/button_hero</item>
+        <item name="android:textColor">@color/button_hero_text</item>
+    </style>
+
+    <style name="ActionButton.Plain">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:paddingHorizontal">0dp</item>
+    </style>
+
+    <style name="BackButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_marginStart">-12dp</item>
+        <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
+        <item name="android:scaleType">center</item>
+        <item name="android:src">@drawable/ic_back</item>
     </style>
 
     <style name="Field" parent="@android:style/Widget.DeviceDefault.EditText">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="android:textSize">16sp</item>
-        <item name="android:maxLines">1</item>
-    </style>
-
-    <style name="ActionButton" parent="@android:style/Widget.DeviceDefault.Button.Borderless.Colored">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">8dp</item>
-        <item name="android:background">@drawable/button_outline</item>
-        <item name="android:minHeight">48dp</item>
+        <item name="android:background">@drawable/text_field</item>
+        <item name="android:fontFamily">@font/be_vietnam</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingHorizontal">16dp</item>
         <item name="android:textAllCaps">false</item>
-        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:textSize">18sp</item>
     </style>
 
-    <style name="ActionButton.Primary">
-        <item name="android:layout_marginTop">16dp</item>
-        <item name="android:background">@drawable/button_primary</item>
-        <item name="android:textColor">@color/on_accent</item>
+    <style name="DateField" parent="@android:style/Widget.DeviceDefault.Button.Borderless">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/field</item>
+        <item name="android:fontFamily">@font/be_vietnam</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:textSize">18sp</item>
     </style>
 
     <style name="DateChip" parent="@android:style/Widget.DeviceDefault.Button.Borderless">
@@ -76,10 +177,13 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginEnd">8dp</item>
         <item name="android:background">@drawable/date_chip</item>
+        <item name="android:fontFamily">@font/be_vietnam</item>
+        <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:minHeight">56dp</item>
-        <item name="android:paddingHorizontal">12dp</item>
+        <item name="android:paddingHorizontal">14dp</item>
         <item name="android:textAllCaps">false</item>
-        <item name="android:textColor">@color/text</item>
+        <item name="android:textColor">@color/date_chip_text</item>
+        <item name="android:textFontWeight">600</item>
         <item name="android:textSize">14sp</item>
     </style>
 </resources>

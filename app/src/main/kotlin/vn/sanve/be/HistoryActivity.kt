@@ -1,7 +1,6 @@
 package vn.sanve.be
 
 import android.os.Bundle
-import android.view.View
 import android.widget.Button
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
@@ -11,11 +10,13 @@ import java.time.format.DateTimeFormatter
 
 class HistoryActivity : ServiceScreen() {
     private var selected: LocalDate? = null
+    private val conditions get() = Settings(this).conditions
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_history)
-        selected = savedInstanceState?.getString(SELECTED)?.let(LocalDate::parse)
+        selected = (savedInstanceState?.getString(SELECTED) ?: intent.getStringExtra(DATE))?.let(LocalDate::parse)
+        onClick(R.id.back, ::finish)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -29,9 +30,10 @@ class HistoryActivity : ServiceScreen() {
         val dates = PriceHistory.of(filesDir, trip).dates()
         val shown = dates.find { it.date == selected } ?: dates.opening(LocalDate.now(VIETNAM))
         show(R.id.empty, shown == null)
+        show(R.id.summary, shown != null)
         show(R.id.history, shown != null)
         if (shown == null) return
-        val isNew = selected != shown.date
+        val isNew = findViewById<LinearLayout>(R.id.dates).childCount == 0 || selected != shown.date
         selected = shown.date
         showDates(dates, shown, scrollToSelected = isNew)
         showSummary(shown)
@@ -44,7 +46,7 @@ class HistoryActivity : ServiceScreen() {
         row.removeAllViews()
         dates.forEach { history ->
             val chip = layoutInflater.inflate(R.layout.date_chip, row, false) as Button
-            chip.text = getString(R.string.date_chip, history.date.format(DAY), priceOrNone(history))
+            chip.text = getString(R.string.date_chip, history.date.format(DAY), fareRow(history, conditions, System.currentTimeMillis()).fare)
             chip.isSelected = history == shown
             chip.setOnClickListener {
                 selected = history.date
@@ -58,9 +60,11 @@ class HistoryActivity : ServiceScreen() {
     }
 
     private fun showSummary(shown: DateHistory) {
-        setText(R.id.date, getString(R.string.cheapest_on, shown.date.format(DATE)))
-        setText(R.id.price, priceOrNone(shown))
+        setText(R.id.date, getString(R.string.cheapest_on, "${weekday(shown.date).lowercase()}, ${shown.date.format(DATE_LONG)}"))
+        val fare = fareRow(shown, conditions, System.currentTimeMillis())
+        setText(R.id.price, fare.fare)
         val flight = shown.current
+        findViewById<TextView>(R.id.price).setTextColor(getColor(if (fare.isBargain) R.color.bargain else R.color.on_hero))
         show(R.id.flight, flight != null)
         if (flight != null) setText(R.id.flight, "${flight.departure} → ${flight.arrival}, ${flight.airline}")
         val lowest = shown.lowest
@@ -75,35 +79,28 @@ class HistoryActivity : ServiceScreen() {
         val hasPrices = shown.lowest != null
         show(R.id.chart, hasPrices)
         show(R.id.chart_empty, !hasPrices)
-        if (hasPrices) findViewById<PriceChartView>(R.id.chart).show(shown, Settings(this).conditions.threshold)
+        if (hasPrices) findViewById<PriceChartView>(R.id.chart).show(shown, conditions.threshold)
     }
 
     private fun showChanges(shown: DateHistory) {
         val list = findViewById<LinearLayout>(R.id.changes)
         list.removeAllViews()
         shown.changes.asReversed().forEach { change ->
-            val row = layoutInflater.inflate(R.layout.change_row, list, false) as TextView
-            // Lets a long line break only between its parts, which are two spaces apart.
-            row.text = change.describe().replace(SINGLE_SPACE, "\u00a0")
+            val row = layoutInflater.inflate(R.layout.change_row, list, false)
+            val flight = change.record.flight
+            row.contentDescription = change.describe()
+            row.findViewById<TextView>(R.id.kind).text = change.kind.label
+            row.findViewById<TextView>(R.id.detail).text = change.detail()
+            row.findViewById<TextView>(R.id.change_price).text = flight?.let { formatPrice(it.price) }
             list.addView(row)
         }
     }
 
-    private fun priceOrNone(history: DateHistory) =
-        history.current?.let { formatPrice(it.price) } ?: getString(R.string.no_fare)
-
-    private fun setText(id: Int, text: String) {
-        findViewById<TextView>(id).text = text
-    }
-
-    private fun show(id: Int, visible: Boolean) {
-        findViewById<View>(id).visibility = if (visible) View.VISIBLE else View.GONE
-    }
-
-    private companion object {
-        const val SELECTED = "selected"
-        val SINGLE_SPACE = Regex("(?<! ) (?! )")
-        val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM")
-        val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+    companion object {
+        /** The flight date to open, as an ISO date. */
+        const val DATE = "date"
+        private const val SELECTED = "selected"
+        private val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM")
+        private val DATE_LONG: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
     }
 }

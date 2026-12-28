@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The bar is transparent here and shows the green behind the screen. -->
+    <bool name="light_navigation_bar">false</bool>
+</resources>

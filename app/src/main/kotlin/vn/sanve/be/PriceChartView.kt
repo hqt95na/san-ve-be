@@ -18,13 +18,16 @@ class PriceChartView(context: Context, attrs: AttributeSet) : View(context, attr
     private val dp = resources.displayMetrics.density
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
 
+    private val font = resources.getFont(R.font.be_vietnam_regular)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColor(R.color.text)
         textSize = sp(14f)
+        typeface = font
     }
     private val axisText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColor(R.color.text_secondary)
         textSize = sp(12f)
+        typeface = font
     }
     private val grid = Paint().apply {
         color = context.getColor(R.color.text_secondary)
@@ -32,7 +35,7 @@ class PriceChartView(context: Context, attrs: AttributeSet) : View(context, attr
         strokeWidth = 1f
     }
     private val dashed = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColor(R.color.text_secondary)
+        color = context.getColor(R.color.threshold)
         strokeWidth = 1.5f * dp
         style = Paint.Style.STROKE
         pathEffect = DashPathEffect(floatArrayOf(6 * dp, 4 * dp), 0f)
@@ -42,7 +45,7 @@ class PriceChartView(context: Context, attrs: AttributeSet) : View(context, attr
         strokeWidth = 2 * dp
         strokeCap = Paint.Cap.ROUND
     }
-    private val surface = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.card) }
+    private val surface = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.surface) }
     private val crosshair = Paint().apply {
         color = context.getColor(R.color.text_secondary)
         strokeWidth = dp

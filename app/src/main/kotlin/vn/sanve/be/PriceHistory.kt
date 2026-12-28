@@ -33,13 +33,20 @@ enum class ChangeKind(val label: String) {
 }
 
 data class PriceChange(val kind: ChangeKind, val record: PriceRecord) {
+    private val flight = record.flight?.let { "${it.departure} ${it.airline}" }
+    private val previousRead = record.previousReadAt?.takeIf { record.afterGap }?.let { "(lần kiểm tra trước: ${formatTime(it)})" }
+
     fun describe(): String = listOfNotNull(
         formatTime(record.checkedAt),
         kind.label,
         record.flight?.let { formatPrice(it.price) },
-        record.flight?.let { "${it.departure} ${it.airline}" },
-        record.previousReadAt?.takeIf { record.afterGap }?.let { "(lần kiểm tra trước: ${formatTime(it)})" },
+        flight,
+        previousRead,
     ).joinToString("  ")
+
+    /** Everything but the kind and the price, which are shown apart. */
+    fun detail(): String =
+        listOfNotNull(listOfNotNull(formatTime(record.checkedAt), flight).joinToString(", "), previousRead).joinToString("\n")
 }
 
 /** [records] is never empty and holds changes and the first read after each gap, oldest first. */

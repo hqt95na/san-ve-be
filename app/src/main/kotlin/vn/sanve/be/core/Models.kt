@@ -25,6 +25,9 @@ data class ResultsHeader(val route: String, val date: LocalDate, val passengers:
 
 /** [route] is written as in the header of Be's results. */
 data class Trip(val route: String, val passengers: Int) {
+    val origin: String get() = route.substringBefore(" - ")
+    val destination: String get() = route.substringAfter(" - ")
+
     fun describe(): String = "${route.replace(" - ", " → ")}, $passengers hành khách"
 
     companion object {
