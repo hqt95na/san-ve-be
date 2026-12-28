@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Săn vé Be</string>
+    <string name="route">Hồ Chí Minh → Vinh, 2 hành khách</string>
+    <string name="service_description">Mở app Be theo chu kỳ, đọc giá vé máy bay và nhắn Telegram khi có vé rẻ. Dịch vụ chỉ bấm nút tìm vé và chọn ngày, không đặt vé.</string>
+    <string name="overlay_description">Màn hình chờ của Săn vé Be. Chạm để mở app.</string>
+
+    <string name="status_stopped">Chưa canh vé</string>
+    <string name="status_waiting">Đang canh vé</string>
+    <string name="next_check">Lượt tiếp theo: %1$s (còn %%s)</string>
+    <string name="status_checking">Đang kiểm tra…</string>
+    <string name="status_service_off">Tạm ngưng: dịch vụ Trợ năng đang tắt</string>
+    <string name="start">Bắt đầu</string>
+    <string name="stop">Dừng</string>
+    <string name="check_now">Kiểm tra ngay</string>
+    <string name="keep_unlocked">Khi đang canh, hãy cắm sạc và đừng khóa máy. Màn hình chờ có màu đen, chạm một lần để mở lại app. Lượt theo lịch sẽ chờ nếu bạn vừa dùng app trong 5 phút gần nhất.</string>
+
+    <string name="section_service">Dịch vụ Trợ năng</string>
+    <string name="service_on">Đang bật</string>
+    <string name="service_off">Đang tắt. Hãy bật Săn vé Be trong cài đặt Trợ năng.</string>
+    <string name="open_accessibility">Mở cài đặt Trợ năng</string>
+    <string name="restricted_hint">Nếu Android báo \"Cài đặt bị hạn chế\": vào Cài đặt → Ứng dụng → Săn vé Be, bấm ⋮ ở góc trên, chọn \"Cho phép cài đặt bị hạn chế\" rồi bật lại.</string>
+
+    <string name="section_watch">Điều kiện canh</string>
+    <string name="threshold">Báo khi giá mỗi vé dưới (đồng)</string>
+    <string name="interval">Kiểm tra mỗi (phút, ít nhất 15)</string>
+    <string name="first_date">Từ ngày</string>
+    <string name="last_date">Đến ngày</string>
+    <string name="conditions_note">Tối đa 14 ngày. Có thể sửa khi đang canh: bấm Lưu thay đổi, app áp dụng từ lượt kiểm tra kế tiếp. Đổi ngưỡng giá thì vé đã báo sẽ được xét lại từ đầu.</string>
+    <string name="save">Lưu thay đổi</string>
+    <string name="saved">Đã lưu, áp dụng từ lượt kiểm tra kế tiếp</string>
+
+    <string name="section_log">Nhật ký</string>
+    <string name="log_empty">Chưa có lượt kiểm tra nào</string>
+
+    <string name="history_title">Lịch sử giá</string>
+    <string name="history_empty">Chưa có dữ liệu. Giá sẽ được ghi lại từ lượt kiểm tra kế tiếp.</string>
+    <string name="no_fare">Không có vé</string>
+    <string name="date_chip">%1$s\n%2$s</string>
+    <string name="cheapest_on">Rẻ nhất cho ngày bay %1$s</string>
+    <string name="lowest">Thấp nhất từng thấy: %1$s, lúc %2$s</string>
+    <string name="last_check">Kiểm tra lần cuối: %1$s</string>
+    <string name="section_chart">Giá theo thời điểm kiểm tra</string>
+    <string name="chart_hint">Chạm hoặc kéo ngang để xem từng thời điểm</string>
+    <string name="chart_unchecked">Không kiểm tra trong khoảng này</string>
+    <string name="chart_since">từ %1$s</string>
+    <string name="chart_threshold">Ngưỡng %1$s</string>
+    <string name="chart_description">Biểu đồ giá vé rẻ nhất theo thời điểm kiểm tra, ngưỡng báo %1$s. Danh sách thay đổi ở bên dưới có cùng nội dung.</string>
+    <string name="chart_empty">Chưa thấy chuyến nào trong các lượt đã kiểm tra.</string>
+    <string name="section_changes">Các lần thay đổi</string>
+
+    <string name="error_telegram_missing">Bản cài này thiếu cấu hình Telegram</string>
+    <string name="error_service_off">Hãy bật dịch vụ Trợ năng trước</string>
+</resources>

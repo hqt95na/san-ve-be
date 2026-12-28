@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            style="@style/Text"
+            android:accessibilityHeading="true"
+            android:text="@string/history_title"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/Text"
+            android:text="@string/route"
+            android:textColor="@color/text_secondary" />
+
+        <TextView
+            android:id="@+id/empty"
+            style="@style/Text"
+            android:layout_marginTop="24dp"
+            android:text="@string/history_empty" />
+
+        <LinearLayout
+            android:id="@+id/history"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <HorizontalScrollView
+                android:id="@+id/dates_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/dates"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    android:id="@+id/date"
+                    style="@style/Text"
+                    android:textColor="@color/text_secondary" />
+
+                <TextView
+                    android:id="@+id/price"
+                    style="@style/Text"
+                    android:textSize="32sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/flight"
+                    style="@style/Text" />
+
+                <TextView
+                    android:id="@+id/lowest"
+                    style="@style/Text.Note" />
+
+                <TextView
+                    android:id="@+id/last_check"
+                    style="@style/Text.Note" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    style="@style/Text.Section"
+                    android:text="@string/section_chart" />
+
+                <vn.sanve.be.PriceChartView
+                    android:id="@+id/chart"
+                    android:layout_width="match_parent"
+                    android:layout_height="300dp"
+                    android:layout_marginTop="8dp" />
+
+                <TextView
+                    android:id="@+id/chart_empty"
+                    style="@style/Text.Note"
+                    android:text="@string/chart_empty" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    style="@style/Text.Section"
+                    android:text="@string/section_changes" />
+
+                <LinearLayout
+                    android:id="@+id/changes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

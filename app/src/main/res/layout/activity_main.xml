@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:focusableInTouchMode="true"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            style="@style/Text"
+            android:accessibilityHeading="true"
+            android:text="@string/app_name"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/Text"
+            android:text="@string/route"
+            android:textColor="@color/text_secondary" />
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                android:id="@+id/status"
+                style="@style/Text.Section"
+                android:accessibilityLiveRegion="polite" />
+
+            <Chronometer
+                android:id="@+id/next_check"
+                style="@style/Text"
+                android:layout_marginTop="4dp"
+                android:countDown="true" />
+
+            <Button
+                android:id="@+id/toggle"
+                style="@style/ActionButton.Primary" />
+
+            <Button
+                android:id="@+id/check_now"
+                style="@style/ActionButton"
+                android:text="@string/check_now" />
+
+            <Button
+                android:id="@+id/open_history"
+                style="@style/ActionButton"
+                android:text="@string/history_title" />
+
+            <TextView
+                style="@style/Text.Note"
+                android:text="@string/keep_unlocked" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/Text.Section"
+                android:text="@string/section_service" />
+
+            <TextView
+                android:id="@+id/service_status"
+                style="@style/Text"
+                android:layout_marginTop="4dp" />
+
+            <Button
+                android:id="@+id/open_accessibility"
+                style="@style/ActionButton"
+                android:text="@string/open_accessibility" />
+
+            <TextView
+                android:id="@+id/restricted_hint"
+                style="@style/Text.Note"
+                android:text="@string/restricted_hint" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/Text.Section"
+                android:text="@string/section_watch" />
+
+            <TextView
+                style="@style/Text.Label"
+                android:labelFor="@id/threshold"
+                android:text="@string/threshold" />
+
+            <EditText
+                android:id="@+id/threshold"
+                style="@style/Field"
+                android:digits="0123456789., "
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="12" />
+
+            <TextView
+                style="@style/Text.Label"
+                android:labelFor="@id/interval"
+                android:text="@string/interval" />
+
+            <EditText
+                android:id="@+id/interval"
+                style="@style/Field"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="4" />
+
+            <TextView
+                style="@style/Text.Label"
+                android:labelFor="@id/first_date"
+                android:text="@string/first_date" />
+
+            <Button
+                android:id="@+id/first_date"
+                style="@style/ActionButton" />
+
+            <TextView
+                style="@style/Text.Label"
+                android:labelFor="@id/last_date"
+                android:text="@string/last_date" />
+
+            <Button
+                android:id="@+id/last_date"
+                style="@style/ActionButton" />
+
+            <TextView
+                style="@style/Text.Note"
+                android:text="@string/conditions_note" />
+
+            <Button
+                android:id="@+id/save"
+                style="@style/ActionButton.Primary"
+                android:text="@string/save" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/Text.Section"
+                android:text="@string/section_log" />
+
+            <TextView
+                android:id="@+id/log"
+                style="@style/Text.Note"
+                android:lineSpacingExtra="4dp"
+                android:textIsSelectable="true" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
