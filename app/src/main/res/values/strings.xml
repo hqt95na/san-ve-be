@@ -36,6 +36,8 @@
     <string name="saved">Đã lưu, áp dụng từ lượt kiểm tra kế tiếp</string>
 
     <string name="section_log">Nhật ký</string>
+    <string name="log_all">Xem tất cả</string>
+    <string name="log_less">Thu gọn</string>
     <string name="log_empty">Chưa có lượt kiểm tra nào</string>
 
     <string name="history_title">Lịch sử giá</string>

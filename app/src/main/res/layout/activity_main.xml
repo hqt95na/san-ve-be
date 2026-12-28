@@ -170,6 +170,11 @@
                 style="@style/Text.Note"
                 android:lineSpacingExtra="4dp"
                 android:textIsSelectable="true" />
+
+            <Button
+                android:id="@+id/toggle_log"
+                style="@style/ActionButton"
+                android:text="@string/log_all" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

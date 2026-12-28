@@ -17,6 +17,7 @@ class MainActivity : ServiceScreen() {
     private val settings by lazy { Settings(this) }
     private lateinit var firstDate: LocalDate
     private lateinit var lastDate: LocalDate
+    private var showAllLog = false
 
     private val threshold get() = findViewById<EditText>(R.id.threshold)
     private val interval get() = findViewById<EditText>(R.id.interval)
@@ -40,6 +41,10 @@ class MainActivity : ServiceScreen() {
         onClick(R.id.first_date) { pickDate(firstDate) { firstDate = it } }
         onClick(R.id.last_date) { pickDate(lastDate) { lastDate = it } }
         onClick(R.id.save, ::save)
+        onClick(R.id.toggle_log) {
+            showAllLog = !showAllLog
+            showLog()
+        }
     }
 
     override fun onResume() {
@@ -78,8 +83,17 @@ class MainActivity : ServiceScreen() {
         findViewById<TextView>(R.id.service_status)
             .setText(if (service != null) R.string.service_on else R.string.service_off)
         findViewById<View>(R.id.restricted_hint).visibility = if (service != null) View.GONE else View.VISIBLE
-        findViewById<TextView>(R.id.log).text =
-            settings.log.joinToString("\n").ifEmpty { getString(R.string.log_empty) }
+        showLog()
+    }
+
+    private fun showLog() {
+        val log = settings.log
+        findViewById<TextView>(R.id.log).text = (if (showAllLog) log else log.take(SHORT_LOG_LINES))
+            .joinToString("\n").ifEmpty { getString(R.string.log_empty) }
+        with(findViewById<Button>(R.id.toggle_log)) {
+            visibility = if (log.size > SHORT_LOG_LINES) View.VISIBLE else View.GONE
+            setText(if (showAllLog) R.string.log_less else R.string.log_all)
+        }
     }
 
     private fun showNextCheck(nextCheckAt: Long?) = with(findViewById<Chronometer>(R.id.next_check)) {
@@ -156,6 +170,7 @@ class MainActivity : ServiceScreen() {
     private companion object {
         const val FIRST_DATE = "firstDate"
         const val LAST_DATE = "lastDate"
+        const val SHORT_LOG_LINES = 5
         val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
     }
 }
