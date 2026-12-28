@@ -111,3 +111,7 @@ Chạy test và lint:
 
 - App chỉ đọc cửa sổ của Be và chỉ bấm các nút trong `ClickTarget.kt`.
 - Cài đặt và lịch sử giá lưu trên điện thoại. App chỉ kết nối mạng tới Telegram để gửi tin nhắn.
+
+## Giấy phép
+
+[MIT](LICENSE)
