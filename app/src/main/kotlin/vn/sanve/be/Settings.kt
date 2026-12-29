@@ -25,6 +25,7 @@ class Settings(context: Context) : WatchState {
             intervalMinutes = prefs.getLong("intervalMinutes", 30),
             firstDate = LocalDate.parse(prefs.getString("firstDate", "2027-01-29")),
             lastDate = LocalDate.parse(prefs.getString("lastDate", "2027-02-01")),
+            notifyErrors = prefs.getBoolean("notifyErrors", false),
         )
         set(value) {
             if (value.threshold != conditions.threshold) notifiedPrefs.edit().clear().apply()
@@ -33,6 +34,7 @@ class Settings(context: Context) : WatchState {
                 .putLong("intervalMinutes", value.intervalMinutes)
                 .putString("firstDate", value.firstDate.toString())
                 .putString("lastDate", value.lastDate.toString())
+                .putBoolean("notifyErrors", value.notifyErrors)
                 .apply()
         }
 

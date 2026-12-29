@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.Switch
 import android.window.OnBackInvokedDispatcher
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -17,6 +18,7 @@ class ConditionsActivity : ServiceScreen() {
 
     private val threshold get() = findViewById<EditText>(R.id.threshold)
     private val interval get() = findViewById<EditText>(R.id.interval)
+    private val notifyErrors get() = findViewById<Switch>(R.id.notify_errors)
 
     private val edited
         get() = WatchConditions(
@@ -24,6 +26,7 @@ class ConditionsActivity : ServiceScreen() {
             intervalMinutes = parseNumber(interval.text.toString()),
             firstDate = firstDate,
             lastDate = lastDate,
+            notifyErrors = notifyErrors.isChecked,
         )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,6 +36,7 @@ class ConditionsActivity : ServiceScreen() {
         val conditions = settings.conditions
         threshold.setText(formatNumber(conditions.threshold))
         interval.setText(conditions.intervalMinutes.toString())
+        notifyErrors.isChecked = conditions.notifyErrors
         firstDate = savedInstanceState?.getString(FIRST_DATE)?.let(LocalDate::parse) ?: conditions.firstDate
         lastDate = savedInstanceState?.getString(LAST_DATE)?.let(LocalDate::parse) ?: conditions.lastDate
         showDates()

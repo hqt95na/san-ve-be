@@ -21,4 +21,5 @@
     <color name="on_warning">#7A2413</color>
     <color name="icon_background">#12463A</color>
     <bool name="light_navigation_bar">true</bool>
+    <color name="switch_thumb_off">#FFFFFF</color>
 </resources>

@@ -27,11 +27,13 @@ class WatchCycle(
     private val trip: Trip,
     private val state: WatchState,
     private val record: (LocalDate, Flight?) -> Unit,
+    /** When false, only fares are sent. */
+    private val notifyErrors: Boolean,
 ) {
     fun run(dates: List<LocalDate>, threshold: Long, today: LocalDate): CycleResult = try {
         val remaining = dates.filter { !it.isBefore(today) }.sorted()
         if (remaining.isEmpty()) {
-            send("Săn vé Be đã dừng vì các ngày cần canh đều đã qua.")
+            if (notifyErrors) send("Săn vé Be đã dừng vì các ngày cần canh đều đã qua.")
             CycleResult("Đã dừng: các ngày cần canh đều đã qua", finished = true)
         } else {
             CycleResult(check(remaining, threshold))
@@ -77,13 +79,14 @@ class WatchCycle(
             val level = if (failed) ErrorLevel.FULL else ErrorLevel.PARTIAL
             return "$summary. ${reportError(level, errors.joinToString("; "))}"
         }
-        if (state.errorLevel != ErrorLevel.NONE && trySend("Săn vé Be đã hoạt động lại bình thường.")) {
+        if (state.errorLevel != ErrorLevel.NONE && (!notifyErrors || trySend("Săn vé Be đã hoạt động lại bình thường."))) {
             state.errorLevel = ErrorLevel.NONE
         }
         return summary
     }
 
     private fun reportError(level: ErrorLevel, reason: String): String {
+        if (!notifyErrors) return "Lỗi: $reason"
         val message = "Săn vé Be gặp lỗi, sẽ tự thử lại ở lượt sau.\n${reason.take(MAX_REASON)}"
         if (level > state.errorLevel && !trySend(message)) return "Lỗi: $reason (chưa nhắn được Telegram)"
         state.errorLevel = level

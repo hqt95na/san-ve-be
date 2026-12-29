@@ -13,12 +13,13 @@ App dùng Dịch vụ Trợ năng (Accessibility Service) để mở Be, tìm v�
 ## Tính năng
 
 - Màn hình chính cho thấy ngay vé rẻ nhất của từng ngày bay; ngày có vé dưới ngưỡng được tô vàng.
-- Kiểm tra vé theo chu kỳ (15–1440 phút, mặc định 30), hiển thị giờ và thời gian còn lại đến lượt tiếp theo.
+- Kiểm tra vé theo chu kỳ (5–1440 phút, mặc định 30), hiển thị giờ và thời gian còn lại đến lượt tiếp theo.
+- Mất mạng thì tạm dừng đếm giờ, có mạng trở lại thì đếm tiếp từ chỗ đang dừng.
 - Đổi được ngưỡng giá và khoảng ngày bay (tối đa 14 ngày) ngay cả khi đang canh.
 - Đổi được chặng bay và số hành khách bằng cách lấy từ lượt tìm gần nhất trong Be.
 - Với mỗi ngày bay, nhắn ngay khi vé rẻ nhất thấp hơn ngưỡng. Chỉ báo lại khi giá giảm thêm, hoặc khi vé dưới ngưỡng biến mất rồi có lại.
 - Lịch sử giá theo từng ngày bay: biểu đồ và danh sách vé mới, giảm giá, tăng giá, đổi chuyến, hết vé.
-- Nhắn Telegram khi việc kiểm tra gặp lỗi và khi hoạt động lại.
+- Mặc định chỉ nhắn Telegram khi có vé. Bật **Nhắn cả khi gặp lỗi** trong **Sửa điều kiện** để nhận thêm tin khi việc kiểm tra gặp lỗi, khi hoạt động lại và khi đã qua hết các ngày cần canh.
 - Tự dừng khi đã qua ngày cuối cùng cần canh.
 
 ## Yêu cầu
@@ -75,6 +76,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 Có thể sửa điều kiện khi đang canh; app áp dụng từ lượt kế tiếp. Lượt theo lịch sẽ được hoãn nếu bạn vừa dùng app trong 5 phút gần nhất.
 
 ## Khi gặp lỗi
+
+Lỗi luôn được ghi trong **Nhật ký** ở màn hình chính, kể cả khi app không nhắn lỗi qua Telegram.
 
 | Thông báo | Cách xử lý |
 |---|---|

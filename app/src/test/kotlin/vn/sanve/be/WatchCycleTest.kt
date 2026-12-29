@@ -42,6 +42,7 @@ class WatchCycleTest {
     private var dateErrors = emptyList<String>()
     private var failure: Exception? = null
     private var storageError: Exception? = null
+    private var notifyErrors = true
     private val recorded = mutableListOf<Pair<LocalDate, Flight?>>()
 
     private fun run(dates: List<LocalDate> = listOf(today, tomorrow)): CycleResult {
@@ -60,6 +61,7 @@ class WatchCycleTest {
             trip = trip,
             state = state,
             record = { date, cheapest -> storageError?.let { throw it }; recorded += date to cheapest },
+            notifyErrors = notifyErrors,
         )
         return cycle.run(dates, threshold, today)
     }
@@ -350,6 +352,68 @@ class WatchCycleTest {
         assertEquals(setOf(today, tomorrow), state.prices.keys)
         assertEquals(ErrorLevel.NONE, state.errorLevel)
         assertTrue("không lưu được lịch sử giá" in log)
+    }
+
+    @Test
+    fun `muted errors are only logged, fares are still sent`() {
+        notifyErrors = false
+        fares = mapOf(today to cheap)
+        dateErrors = listOf(dateError)
+        val partialLog = run().log
+        failure = ScanException("Không mở được Be")
+        val fullLog = run().log
+
+        assertTrue(cheap.airline in sent.single())
+        assertTrue(dateError in partialLog)
+        assertTrue(failure!!.message!! in fullLog)
+    }
+
+    @Test
+    fun `error that lasts until errors are unmuted is reported then`() {
+        notifyErrors = false
+        fares = emptyMap()
+        failure = ScanException("Không mở được Be")
+        run()
+        assertTrue(sent.isEmpty())
+
+        notifyErrors = true
+        run()
+
+        assertTrue(failure!!.message!! in sent.single())
+    }
+
+    @Test
+    fun `recovery while muted is silent, also after unmuting`() {
+        state.errorLevel = ErrorLevel.FULL
+        notifyErrors = false
+        fares = emptyMap()
+        run()
+        notifyErrors = true
+        run()
+
+        assertTrue(sent.isEmpty())
+        assertEquals(ErrorLevel.NONE, state.errorLevel)
+    }
+
+    @Test
+    fun `fare whose message failed while muted is retried next cycle`() {
+        notifyErrors = false
+        telegramError = offline
+        assertTrue(offline.message!! in run().log)
+
+        telegramError = null
+        run()
+
+        assertTrue(cheap.airline in sent.single())
+    }
+
+    @Test
+    fun `finishes silently while muted`() {
+        notifyErrors = false
+
+        assertTrue(run(listOf(yesterday)).finished)
+
+        assertTrue(sent.isEmpty())
     }
 
     @Test

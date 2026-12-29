@@ -144,6 +144,23 @@
             <TextView
                 style="@style/Text.Section"
                 android:layout_marginTop="28dp"
+                android:text="@string/section_messages" />
+
+            <Switch
+                android:id="@+id/notify_errors"
+                style="@style/Text"
+                android:minHeight="48dp"
+                android:text="@string/notify_errors"
+                android:thumbTint="@color/switch_thumb"
+                android:trackTint="@color/switch_track" />
+
+            <TextView
+                style="@style/Text.Note"
+                android:text="@string/notify_errors_note" />
+
+            <TextView
+                style="@style/Text.Section"
+                android:layout_marginTop="28dp"
                 android:text="@string/section_trip" />
 
             <TextView

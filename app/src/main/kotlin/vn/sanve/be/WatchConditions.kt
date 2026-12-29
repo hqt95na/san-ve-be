@@ -8,6 +8,7 @@ data class WatchConditions(
     val intervalMinutes: Long,
     val firstDate: LocalDate,
     val lastDate: LocalDate,
+    val notifyErrors: Boolean = false,
 ) {
     val dates: List<LocalDate>
         get() = (0..DAYS.between(firstDate, lastDate)).map { firstDate.plusDays(it) }
@@ -30,7 +31,7 @@ data class WatchConditions(
     }
 
     companion object {
-        const val MIN_INTERVAL = 15L
+        const val MIN_INTERVAL = 5L
         const val MAX_INTERVAL = 1440L
         const val MAX_DAYS = 14L
     }

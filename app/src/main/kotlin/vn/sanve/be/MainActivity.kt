@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
 import android.os.SystemClock
+import android.text.format.DateUtils
 import android.widget.Button
 import android.widget.Chronometer
 import android.widget.ImageView
@@ -46,10 +47,11 @@ class MainActivity : ServiceScreen() {
                 checking -> R.string.status_checking
                 !watching -> R.string.status_stopped
                 service == null -> R.string.status_service_off
+                service.pausedMs != null -> R.string.status_offline
                 else -> R.string.status_waiting
             },
         )
-        showNextCheck(service?.nextCheckAt)
+        showNextCheck(service?.nextCheckAt, service?.pausedMs)
         showProgress()
         with(findViewById<Button>(R.id.toggle)) {
             setText(if (watching) R.string.stop else R.string.start)
@@ -118,10 +120,11 @@ class MainActivity : ServiceScreen() {
         findViewById<Button>(R.id.toggle_log).setText(if (showAllLog) R.string.log_less else R.string.log_all)
     }
 
-    private fun showNextCheck(nextCheckAt: Long?) = with(findViewById<Chronometer>(R.id.next_check)) {
-        visibleIf(nextCheckAt != null)
+    private fun showNextCheck(nextCheckAt: Long?, pausedMs: Long?) = with(findViewById<Chronometer>(R.id.next_check)) {
+        visibleIf(nextCheckAt != null || pausedMs != null)
         if (nextCheckAt == null) {
             stop()
+            if (pausedMs != null) text = getString(R.string.paused, DateUtils.formatElapsedTime(pausedMs / 1000))
         } else {
             val time = formatTime(System.currentTimeMillis() + nextCheckAt - SystemClock.elapsedRealtime())
             format = getString(R.string.next_check, time)
@@ -132,11 +135,11 @@ class MainActivity : ServiceScreen() {
 
     private fun showProgress() {
         val service = BeWatchService.instance
-        val nextCheckAt = service?.nextCheckAt
+        val remainingMs = service?.pausedMs ?: service?.nextCheckAt?.let { it - SystemClock.elapsedRealtime() }
         findViewById<FlightPathView>(R.id.path).progress = when {
             service?.checking == true -> 1f
-            nextCheckAt == null -> 0f
-            else -> 1 - (nextCheckAt - SystemClock.elapsedRealtime()) / (settings.conditions.intervalMinutes * 60_000f)
+            remainingMs == null -> 0f
+            else -> 1 - remainingMs / (settings.conditions.intervalMinutes * 60_000f)
         }
     }
 

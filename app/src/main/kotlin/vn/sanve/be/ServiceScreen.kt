@@ -34,6 +34,7 @@ abstract class ServiceScreen : Activity() {
     protected fun checkingProblem(): String? = when {
         BuildConfig.TELEGRAM_TOKEN.isEmpty() || BuildConfig.TELEGRAM_CHAT_ID.isEmpty() -> getString(R.string.error_telegram_missing)
         BeWatchService.instance == null -> getString(R.string.error_service_off)
+        BeWatchService.instance?.online == false -> getString(R.string.error_offline)
         else -> null
     }
 

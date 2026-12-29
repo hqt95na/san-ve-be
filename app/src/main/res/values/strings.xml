@@ -7,6 +7,8 @@
     <string name="status_stopped">Chưa canh vé</string>
     <string name="status_waiting">Đang canh vé</string>
     <string name="next_check">Lượt tiếp theo %1$s, còn %%s</string>
+    <string name="status_offline">Tạm dừng vì không có mạng</string>
+    <string name="paused">Còn %1$s, đếm tiếp khi có mạng trở lại</string>
     <string name="status_checking">Đang kiểm tra…</string>
     <string name="status_reading_trip">Đang lấy chặng từ Be…</string>
     <string name="status_service_off">Tạm ngưng vì dịch vụ Trợ năng đang tắt</string>
@@ -54,6 +56,7 @@
 
     <string name="error_telegram_missing">Bản cài này thiếu cấu hình Telegram</string>
     <string name="error_service_off">Hãy bật dịch vụ Trợ năng trước</string>
+    <string name="error_offline">Không có mạng, hãy kết nối Internet trước</string>
     <string name="back">Quay lại</string>
     <string name="service_off_title">Cần bật dịch vụ Trợ năng</string>
     <string name="section_fares">Vé rẻ nhất từng ngày</string>
@@ -64,7 +67,10 @@
     <string name="threshold_note">Tính bằng đồng. Đổi ngưỡng thì các vé đã báo được xét lại từ đầu.</string>
     <string name="dates">Ngày bay</string>
     <string name="dates_note">Tối đa 14 ngày.</string>
-    <string name="interval_note">Từ 15 đến 1440 phút. Nếu bạn vừa dùng app trong 5 phút gần nhất, lượt theo lịch sẽ chờ.</string>
+    <string name="interval_note">Từ 5 đến 1440 phút. Nếu bạn vừa dùng app trong 5 phút gần nhất, lượt theo lịch sẽ chờ.</string>
+    <string name="section_messages">Tin nhắn Telegram</string>
+    <string name="notify_errors">Nhắn cả khi gặp lỗi</string>
+    <string name="notify_errors_note">Khi tắt, app chỉ nhắn khi có vé. Lỗi vẫn được ghi trong nhật ký.</string>
     <string name="discard_title">Bỏ các thay đổi?</string>
     <string name="discard">Bỏ thay đổi</string>
     <string name="keep_editing">Sửa tiếp</string>

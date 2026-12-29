@@ -5,6 +5,11 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.View
@@ -44,9 +49,30 @@ class BeWatchService : AccessibilityService() {
     var tripError: String? = null
         private set
 
-    /** In elapsedRealtime, or null when no check is waiting. */
+    /** In elapsedRealtime, or null when no check is waiting or the countdown is paused. */
     var nextCheckAt: Long? = null
         private set
+
+    /** Time left until the next check, frozen while there is no internet; null when not paused. */
+    var pausedMs: Long? = null
+        private set
+
+    var online = false
+        private set
+
+    private val networkCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) =
+            onlineChanged(hasInternet(capabilities))
+
+        override fun onLost(network: Network) = onlineChanged(false)
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        val connectivity = getSystemService(ConnectivityManager::class.java)
+        online = hasInternet(connectivity.getNetworkCapabilities(connectivity.activeNetwork))
+        connectivity.registerDefaultNetworkCallback(networkCallback, Handler(Looper.getMainLooper()))
+    }
 
     override fun onServiceConnected() {
         instance = this
@@ -64,6 +90,7 @@ class BeWatchService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(networkCallback)
         shutDown()
         worker.shutdownNow()
         super.onDestroy()
@@ -106,8 +133,20 @@ class BeWatchService : AccessibilityService() {
         val session = Session(repeating)
         this.session = session
         wakeLocks.forEach { it.acquire() }
-        startCycle(session, readTrip)
+        // Only when the service itself starts; the screens refuse to start a check without internet.
+        if (online) startCycle(session, readTrip) else schedule(session, 0)
     }
+
+    private fun onlineChanged(value: Boolean) {
+        if (value == online) return
+        online = value
+        val waitingMs = pausedMs ?: nextCheckAt?.let { (it - SystemClock.elapsedRealtime()).coerceAtLeast(0) }
+        session?.let { if (waitingMs != null) schedule(it, waitingMs) }
+        onChange?.invoke()
+    }
+
+    private fun hasInternet(capabilities: NetworkCapabilities?) =
+        capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
 
     /** Applies a new interval to the check that is already waiting. */
     fun conditionsChanged() {
@@ -123,12 +162,19 @@ class BeWatchService : AccessibilityService() {
 
     private fun schedule(session: Session, delayMs: Long) {
         session.task?.cancel(false)
+        if (!online) {
+            nextCheckAt = null
+            pausedMs = delayMs
+            return
+        }
+        pausedMs = null
         session.task = worker.schedule({ onMain(session) { onDue(session) } }, delayMs, TimeUnit.MILLISECONDS)
         nextCheckAt = SystemClock.elapsedRealtime() + delayMs
     }
 
     private fun onDue(session: Session) {
-        if (checking) return
+        // The internet may have gone just after this check became due.
+        if (checking || pausedMs != null) return
         // Opening Be now would interrupt someone who is using this app.
         val inUse = onChange != null && SystemClock.elapsedRealtime() - lastTouchAt < IN_USE_MS
         if (inUse) schedule(session, POSTPONE_MS) else startCycle(session)
@@ -139,6 +185,7 @@ class BeWatchService : AccessibilityService() {
         checking = true
         readingTrip = readTrip
         nextCheckAt = null
+        pausedMs = null
         hideOverlay()
         session.task?.cancel(false)
         session.task = worker.submit { if (readTrip) runReadTrip(session) else runCycle(session) }
@@ -153,6 +200,7 @@ class BeWatchService : AccessibilityService() {
         checking = false
         readingTrip = false
         nextCheckAt = null
+        pausedMs = null
         hideOverlay()
         wakeLocks.forEach { it.release() }
     }
@@ -188,6 +236,7 @@ class BeWatchService : AccessibilityService() {
                 PriceHistory.of(filesDir, trip)
                     .record(date, cheapest, System.currentTimeMillis(), conditions.longestGapMs)
             },
+            notifyErrors = conditions.notifyErrors,
         )
         return cycle.run(conditions.dates, conditions.threshold, LocalDate.now(VIETNAM))
     }
